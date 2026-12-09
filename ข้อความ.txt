@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AURA Wealth - บริหารจัดการการเงินอัจฉริยะ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Prompt"', '"Noto Sans Lao"', '"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            900: '#0F172A',
+                            800: '#1E293B',
+                            700: '#334155',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Noto Sans Lao', 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+        
+        /* Smooth modal animation */
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.95) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: fadeInScale 0.2s ease-out forwards;
+        }
+        .tab-active {
+            background-color: #0F172A;
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+        }
+        .tab-inactive {
+            color: #64748B;
+            background-color: transparent;
+        }
+        .tab-inactive:hover {
+            background-color: #F1F5F9;
+            color: #0F172A;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 md:pb-12 selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <!-- Brand & Auto-save status -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center text-amber-400 font-bold text-xl shadow-md">
+                    ✦
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-lg tracking-tight text-slate-900">AURA <span class="text-amber-600 text-xs font-semibold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">WEALTH</span></h1>
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="save-status-text" class="text-[11px] font-medium text-emerald-700">บันทึกอัตโนมัติแล้ว</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls: Currency & Language Toggle -->
+            <div class="flex items-center gap-2">
+                <select id="currency-select" aria-label="Currency" class="bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-2.5 py-2 border border-slate-200/60 focus:outline-none focus:ring-2 focus:ring-slate-900 cursor-pointer transition">
+                    <option value="THB">฿ THB</option>
+                    <option value="LAK">₭ LAK</option>
+                    <option value="USD">$ USD</option>
+                </select>
+
+                <button id="lang-toggle-btn" type="button" class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium rounded-xl px-3 py-2 transition flex items-center gap-1.5 shadow-sm active:scale-95">
+                    <span>🌐</span>
+                    <span id="lang-label">ไทย / ລາວ</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+        <!-- Desktop / Top Navigation Tabs -->
+        <nav class="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-1 overflow-x-auto">
+            <button type="button" data-tab="dashboard" class="nav-tab tab-active flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span>📊</span> <span data-i18n="tabDashboard">ภาพรวม</span>
+            </button>
+            <button type="button" data-tab="jars" class="nav-tab tab-inactive flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span>🏺</span> <span data-i18n="tabJars">กระปุกออมสิน</span>
+            </button>
+            <button type="button" data-tab="budgets" class="nav-tab tab-inactive flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span>🎯</span> <span data-i18n="tabBudgets">งบประมาณ</span>
+            </button>
+            <button type="button" data-tab="tools" class="nav-tab tab-inactive flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+                <span>🛠️</span> <span data-i18n="tabTools">เครื่องมือ & ข้อมูล</span>
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="space-y-6">
+            
+            <!-- AI Smart Quick Input Bar -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl p-4 sm:p-5 text-white shadow-lg border border-slate-700/60">
+                <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-400/20 text-amber-300 text-xs font-bold px-2.5 py-0.5 rounded-full border border-amber-400/30">✨ AI Smart Input</span>
+                        <span class="text-xs text-slate-300 hidden sm:inline" data-i18n="smartHint">พิมพ์สั้นๆ ระบบแยกหมวดหมู่ให้อัตโนมัติ</span>
+                    </div>
+                    <button type="button" id="open-manual-modal-btn" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1">
+                        <span>+</span> <span data-i18n="manualAddBtn">บันทึกละเอียด</span>
+                    </button>
+                </div>
+                
+                <form id="smart-input-form" class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="text" id="smart-input-field" autocomplete="off"
+                        placeholder="เช่น: กินข้าว 120, กาแฟ 65, เงินเดือนเข้า 25000..."
+                        class="flex-1 bg-white/10 border border-white/15 focus:border-amber-400 focus:bg-white/15 rounded-2xl px-4 py-3 text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none transition">
+                    <button type="submit" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-6 py-3 rounded-2xl text-sm transition shadow-md active:scale-95 flex items-center justify-center gap-2 whitespace-nowrap">
+                        <span data-i18n="quickSaveBtn">บันทึกทันที</span> <span>↵</span>
+                    </button>
+                </form>
+
+                <!-- Quick Preset Chips -->
+                <div class="flex items-center gap-2 mt-3 overflow-x-auto pb-1 text-xs">
+                    <span class="text-slate-400 whitespace-nowrap" data-i18n="tryPreset">ลองกด:</span>
+                    <button type="button" class="preset-chip bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-lg whitespace-nowrap transition" data-preset="กินข้าว 80">🍜 กินข้าว 80</button>
+                    <button type="button" class="preset-chip bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-lg whitespace-nowrap transition" data-preset="กาแฟ 65">☕ กาแฟ 65</button>
+                    <button type="button" class="preset-chip bg-white/10 hover:bg-white/20 text-slate-200 px-2.5 py-1 rounded-lg whitespace-nowrap transition" data-preset="เติมน้ำมัน 500">⛽ เติมน้ำมัน 500</button>
+                    <button type="button" class="preset-chip bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg whitespace-nowrap transition" data-preset="รายรับพิเศษ 1500">💰 รายรับพิเศษ 1500</button>
+                </div>
+            </div>
+
+            <!-- Summary Metric Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <!-- Net Balance -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider" data-i18n="netBalance">ยอดเงินคงเหลือสุทธิ</span>
+                        <span class="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-base">💳</span>
+                    </div>
+                    <div id="stat-balance" class="text-2xl font-bold text-slate-900 tracking-tight">฿0</div>
+                    <p id="stat-balance-sub" class="text-xs text-slate-400 mt-1">รายรับหักรายจ่ายทั้งหมด</p>
+                </div>
+
+                <!-- Total Income -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider" data-i18n="totalIncome">รายรับทั้งหมด</span>
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base">📈</span>
+                    </div>
+                    <div id="stat-income" class="text-2xl font-bold text-emerald-600 tracking-tight">฿0</div>
+                    <p class="text-xs text-slate-400 mt-1" data-i18n="incomeSub">รายรับสะสมในระบบ</p>
+                </div>
+
+                <!-- Total Expense -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider" data-i18n="totalExpense">รายจ่ายทั้งหมด</span>
+                        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base">📉</span>
+                    </div>
+                    <div id="stat-expense" class="text-2xl font-bold text-rose-600 tracking-tight">฿0</div>
+                    <p class="text-xs text-slate-400 mt-1" data-i18n="expenseSub">รายจ่ายสะสมในระบบ</p>
+                </div>
+
+                <!-- Total Savings in Jars -->
+                <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-amber-600 uppercase tracking-wider" data-i18n="totalSavings">เงินออมในกระปุก</span>
+                        <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">🏺</span>
+                    </div>
+                    <div id="stat-savings" class="text-2xl font-bold text-amber-600 tracking-tight">฿0</div>
+                    <p id="stat-jars-count" class="text-xs text-slate-400 mt-1">0 เป้าหมายการออม</p>
+                </div>
+            </div>
+
+            <!-- Analytics & Financial Health Score Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Interactive SVG Donut Chart Card -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900" data-i18n="expenseBreakdown">สัดส่วนรายจ่ายตามหมวดหมู่</h2>
+                            <p class="text-xs text-slate-500" data-i18n="expenseBreakdownSub">วิเคราะห์การใช้จ่ายของคุณแบบเรียลไทม์</p>
+                        </div>
+                        <span id="chart-total-badge" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">฿0</span>
+                    </div>
+
+                    <div id="donut-chart-container" class="flex flex-col sm:flex-row items-center justify-around gap-6 my-auto py-2">
+                        <!-- Rendered dynamically via pure SVG -->
+                    </div>
+                </div>
+
+                <!-- Financial Health Score Card -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="text-base font-bold text-slate-900" data-i18n="healthScoreTitle">คะแนนสุขภาพการเงิน</h2>
+                            <span id="health-grade-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">ดีเยี่ยม</span>
+                        </div>
+                        
+                        <div class="flex items-end gap-3 my-3">
+                            <span id="health-score-num" class="text-5xl font-extrabold text-slate-900 tracking-tight">85</span>
+                            <span class="text-sm font-semibold text-slate-400 mb-1.5">/ 100</span>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-4">
+                            <div id="health-score-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 85%"></div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/60">
+                            <p id="health-advice-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                ยอดเยี่ยม! คุณควบคุมรายจ่ายได้ดีและมีเงินออมอย่างสม่ำเสมอ
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                        <span data-i18n="savingRateLabel">อัตราการออม & คงเหลือ:</span>
+                        <span id="saving-rate-val" class="font-bold text-slate-900">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions List -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900" data-i18n="recentTxTitle">รายการเคลื่อนไหวล่าสุด</h2>
+                        <p class="text-xs text-slate-500" data-i18n="recentTxSub">บันทึกทั้งหมดจะถูกเก็บไว้ในเครื่องอัตโนมัติ</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="tx-filter-type" class="bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 border border-slate-200/60 focus:outline-none">
+                            <option value="all" data-i18n="filterAll">ทั้งหมด</option>
+                            <option value="income" data-i18n="filterIncome">เฉพาะรายรับ</option>
+                            <option value="expense" data-i18n="filterExpense">เฉพาะรายจ่าย</option>
+                        </select>
+                        <button type="button" id="add-tx-btn-secondary" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition">
+                            + <span data-i18n="addBtn">เพิ่มรายการ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="transactions-list" class="divide-y divide-slate-100">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: SAVINGS JARS ==================== -->
+        <section id="view-jars" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900" data-i18n="jarsTitle">กระปุกออมสินตามเป้าหมาย (Savings Jars)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500" data-i18n="jarsSub">แยกเงินเก็บเป็นสัดส่วน กดหยอดกระปุกได้ทันที</p>
+                </div>
+                <button type="button" id="open-new-jar-btn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-2xl transition shadow-sm flex items-center justify-center gap-1.5">
+                    <span>+</span> <span data-i18n="newJarBtn">สร้างกระปุกใหม่</span>
+                </button>
+            </div>
+
+            <div id="jars-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Jars rendered dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: BUDGETS & ALERTS ==================== -->
+        <section id="view-budgets" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                <div class="mb-5">
+                    <h2 class="text-lg font-bold text-slate-900" data-i18n="budgetsTitle">ตั้งงบประมาณรายจ่าย (Monthly Budgets)</h2>
+                    <p class="text-xs sm:text-sm text-slate-500" data-i18n="budgetsSub">ควบคุมเพดานการใช้จ่ายแต่ละหมวดหมู่ พร้อมแถบแจ้งเตือนสีเขียว / เหลือง / แดง</p>
+                </div>
+
+                <div id="budgets-list" class="space-y-4">
+                    <!-- Budgets rendered dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: SMART TOOLS & BACKUP ==================== -->
+        <section id="view-tools" class="hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- 50/30/20 Calculator -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+                    <div>
+                        <span class="text-xs font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">Smart Rule</span>
+                        <h2 class="text-base font-bold text-slate-900 mt-2" data-i18n="calcTitle">เครื่องคำนวณแบ่งเงินสูตร 50 / 30 / 20</h2>
+                        <p class="text-xs text-slate-500" data-i18n="calcSub">กรอกรายรับต่อเดือนเพื่อคำนวณสัดส่วนค่าใช้จ่ายที่เหมาะสม</p>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="number" id="calc-income-input" placeholder="ระบุรายรับต่อเดือน..." class="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-slate-900">
+                        <button type="button" id="calc-use-current-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-2 rounded-2xl transition whitespace-nowrap" data-i18n="useCurrentIncome">ใช้ยอดรายรับจริง</button>
+                    </div>
+
+                    <div class="space-y-2.5 pt-1">
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/60 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-emerald-900" data-i18n="rule50">50% ค่าใช้จ่ายจำเป็น (Needs)</div>
+                                <div class="text-[11px] text-emerald-700" data-i18n="rule50Sub">ค่าอาหาร, ที่พัก, เดินทาง, ค่าน้ำไฟ</div>
+                            </div>
+                            <div id="calc-50-val" class="text-base font-bold text-emerald-700">฿0</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/60 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-amber-900" data-i18n="rule30">30% ความสุขส่วนตัว (Wants)</div>
+                                <div class="text-[11px] text-amber-700" data-i18n="rule30Sub">ช้อปปิ้ง, ท่องเที่ยว, บันเทิง, กาแฟ</div>
+                            </div>
+                            <div id="calc-30-val" class="text-base font-bold text-amber-700">฿0</div>
+                        </div>
+
+                        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/60 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs font-bold text-indigo-900" data-i18n="rule20">20% เงินออม & ลงทุน (Savings)</div>
+                                <div class="text-[11px] text-indigo-700" data-i18n="rule20Sub">เงินสำรองฉุกเฉิน, หยอดกระปุก, ลงทุน</div>
+                            </div>
+                            <div id="calc-20-val" class="text-base font-bold text-indigo-700">฿0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recurring Bills Reminder -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h2 class="text-base font-bold text-slate-900" data-i18n="billsTitle">แจ้งเตือนบิลรายเดือน</h2>
+                                <p class="text-xs text-slate-500" data-i18n="billsSub">กด "จ่ายแล้ว" เพื่อบันทึกรายจ่ายอัตโนมัติ</p>
+                            </div>
+                            <button type="button" id="open-new-bill-btn" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+                                + <span data-i18n="addBillBtn">เพิ่มบิล</span>
+                            </button>
+                        </div>
+
+                        <div id="bills-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+                            <!-- Bills rendered dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Persistence & Backup Management Card -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-base font-bold text-slate-900" data-i18n="dataMgmtTitle">ระบบจัดเก็บข้อมูลอัตโนมัติ & สำรองข้อมูล</h2>
+                            <span class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Auto-Saved</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1" data-i18n="dataMgmtSub">ข้อมูลทั้งหมดถูกบันทึกไว้ในเครื่องของคุณอัตโนมัติ ปิดแอปแล้วเปิดใหม่ข้อมูลจะยังอยู่ครบ 100%</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="export-csv-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                            <span>📊</span> Export CSV
+                        </button>
+                        <button type="button" id="export-json-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                            <span>💾</span> <span data-i18n="backupJsonBtn">สำรอง JSON</span>
+                        </button>
+                        <label class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                            <span>📂</span> <span data-i18n="restoreJsonBtn">กู้คืน JSON</span>
+                            <input type="file" id="import-json-file" accept=".json" class="hidden">
+                        </label>
+                        <button type="button" id="reset-all-btn" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+                            <span>🗑️</span> <span data-i18n="clearAllBtn">ล้างข้อมูลเริ่มต้นใหม่</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODAL: ADD / EDIT TRANSACTION ==================== -->
+    <div id="tx-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl modal-animate">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900" data-i18n="modalTxTitle">บันทึกรายรับ / รายจ่าย</h3>
+                <button type="button" class="close-modal-btn w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            </div>
+
+            <form id="manual-tx-form" class="space-y-4">
+                <!-- Type Switcher -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="txType" value="expense" checked class="peer hidden">
+                        <div class="py-2 text-center text-xs sm:text-sm font-bold rounded-xl peer-checked:bg-rose-600 peer-checked:text-white text-slate-600 transition" data-i18n="typeExpense">รายจ่าย (-)</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="txType" value="income" class="peer hidden">
+                        <div class="py-2 text-center text-xs sm:text-sm font-bold rounded-xl peer-checked:bg-emerald-600 peer-checked:text-white text-slate-600 transition" data-i18n="typeIncome">รายรับ (+)</div>
+                    </label>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="labelAmount">จำนวนเงิน</label>
+                    <input type="number" id="tx-amount" required min="1" step="any" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 text-lg font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="labelTitle">รายละเอียด / ชื่อรายการ</label>
+                    <input type="text" id="tx-title" required placeholder="เช่น ค่าอาหารกลางวัน, เงินเดือน..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="labelCategory">หมวดหมู่</label>
+                        <select id="tx-category" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                            <option value="food">🍜 อาหาร & เครื่องดื่ม</option>
+                            <option value="transport">🚗 เดินทาง & น้ำมัน</option>
+                            <option value="shopping">🛍️ ช้อปปิ้ง & ของใช้</option>
+                            <option value="bills">🧾 บิล & สาธารณูปโภค</option>
+                            <option value="entertainment">🎬 บันเทิง & ท่องเที่ยว</option>
+                            <option value="savings">🏺 เงินออม & ลงทุน</option>
+                            <option value="salary">💼 เงินเดือน & รายได้หลัก</option>
+                            <option value="other">📦 อื่นๆ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="labelDate">วันที่</label>
+                        <input type="date" id="tx-date" required class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-2xl text-sm transition shadow-md mt-2" data-i18n="saveTxBtn">
+                    บันทึกรายการ
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: NEW SAVINGS JAR ==================== -->
+    <div id="jar-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl modal-animate">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900" data-i18n="modalJarTitle">สร้างกระปุกออมสินใหม่</h3>
+                <button type="button" class="close-modal-btn w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            </div>
+
+            <form id="new-jar-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="jarNameLabel">ชื่อเป้าหมายการออม</label>
+                    <input type="text" id="jar-name" required placeholder="เช่น เงินสำรองฉุกเฉิน, ทริปญี่ปุ่น..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="jarIconLabel">ไอคอน</label>
+                        <select id="jar-icon" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2.5 text-lg text-center focus:outline-none">
+                            <option value="🛡️">🛡️</option>
+                            <option value="✈️">✈️</option>
+                            <option value="📱">📱</option>
+                            <option value="🏠">🏠</option>
+                            <option value="🚗">🚗</option>
+                            <option value="🎓">🎓</option>
+                            <option value="💍">💍</option>
+                            <option value="💰">💰</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="jarTargetLabel">เป้าหมาย (จำนวนเงิน)</label>
+                        <input type="number" id="jar-target" required min="1" step="any" placeholder="10000" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="jarInitialLabel">เงินเริ่มต้นในกระปุก (ถ้ามี)</label>
+                    <input type="number" id="jar-initial" min="0" step="any" value="0" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                </div>
+
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3.5 rounded-2xl text-sm transition shadow-md" data-i18n="createJarBtn">
+                    สร้างกระปุกออมสิน
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: NEW BILL REMINDER ==================== -->
+    <div id="bill-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl modal-animate">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900" data-i18n="modalBillTitle">เพิ่มบิลแจ้งเตือนรายเดือน</h3>
+                <button type="button" class="close-modal-btn w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+            </div>
+
+            <form id="new-bill-form" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="billNameLabel">ชื่อบิล / ค่าใช้จ่าย</label>
+                    <input type="text" id="bill-name" required placeholder="เช่น ค่าอินเทอร์เน็ต, ค่าเช่าห้อง..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="billAmountLabel">จำนวนเงิน</label>
+                        <input type="number" id="bill-amount" required min="1" step="any" placeholder="590" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="billDayLabel">ครบกำหนดวันที่ (1-31)</label>
+                        <input type="number" id="bill-day" required min="1" max="31" value="25" class="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-2xl text-sm transition shadow-md" data-i18n="saveBillBtn">
+                    บันทึกบิลแจ้งเตือน
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRM RESET ==================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl modal-animate text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mx-auto">⚠️</div>
+            <h3 class="text-lg font-bold text-slate-900" data-i18n="confirmResetTitle">ล้างข้อมูลทั้งหมดและเริ่มใหม่?</h3>
+            <p class="text-xs text-slate-500 leading-relaxed" data-i18n="confirmResetDesc">รายการรายรับ-รายจ่าย กระปุกออมสิน และบิลทั้งหมดจะถูกลบเป็น 0 เพื่อให้คุณเริ่มต้นบันทึกข้อมูลจริงของคุณเอง</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" class="close-modal-btn bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-2xl text-xs transition" data-i18n="cancelBtn">ยกเลิก</button>
+                <button type="button" id="confirm-wipe-btn" class="bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-2xl text-xs transition" data-i18n="confirmWipeBtn">ยืนยันล้างข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col items-center md:items-end gap-2 pointer-events-none"></div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around">
+        <button type="button" data-tab="dashboard" class="mobile-tab flex flex-col items-center py-1 px-3 rounded-xl text-slate-900 font-bold">
+            <span class="text-lg">📊</span>
+            <span class="text-[10px]" data-i18n="tabDashboard">ภาพรวม</span>
+        </button>
+        <button type="button" data-tab="jars" class="mobile-tab flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 font-medium">
+            <span class="text-lg">🏺</span>
+            <span class="text-[10px]" data-i18n="tabJars">กระปุกออม</span>
+        </button>
+        <button type="button" id="mobile-fab-add" class="w-12 h-12 -mt-5 rounded-2xl bg-slate-900 text-amber-400 shadow-lg flex items-center justify-center text-2xl font-bold active:scale-90 transition">
+            +
+        </button>
+        <button type="button" data-tab="budgets" class="mobile-tab flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 font-medium">
+            <span class="text-lg">🎯</span>
+            <span class="text-[10px]" data-i18n="tabBudgets">งบประมาณ</span>
+        </button>
+        <button type="button" data-tab="tools" class="mobile-tab flex flex-col items-center py-1 px-3 rounded-xl text-slate-400 font-medium">
+            <span class="text-lg">🛠️</span>
+            <span class="text-[10px]" data-i18n="tabTools">เครื่องมือ</span>
+        </button>
+    </nav>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ==================== 1. CONFIG & DICTIONARY (THAI & LAO) ====================
+            const STORAGE_KEY = 'aura_wealth_v3';
+            const DB_NAME = 'AuraWealthDB_v3';
+            const DB_STORE = 'stateStore';
+
+            const CURRENCIES = {
+                THB: { symbol: '฿', code: 'THB', decimals: 0 },
+                LAK: { symbol: '₭', code: 'LAK', decimals: 0 },
+                USD: { symbol: '$', code: 'USD', decimals: 2 }
+            };
+
+            const CATEGORIES = {
+                food:          { icon: '🍜', color: '#F59E0B', th: 'อาหาร & เครื่องดื่ม', lo: 'ອາຫານ & ເຄື່ອງດື່ມ' },
+                transport:     { icon: '🚗', color: '#3B82F6', th: 'เดินทาง & น้ำมัน', lo: 'ເດີນທາງ & ນ້ຳມັນ' },
+                shopping:      { icon: '🛍️', color: '#EC4899', th: 'ช้อปปิ้ง & ของใช้', lo: 'ຊື້ເຄື່ອງ & ຂອງໃຊ້' },
+                bills:         { icon: '🧾', color: '#8B5CF6', th: 'บิล & สาธารณูปโภค', lo: 'ບິນ & ຄ່ານ້ຳຄ່າໄຟ' },
+                entertainment: { icon: '🎬', color: '#06B6D4', th: 'บันเทิง & ท่องเที่ยว', lo: 'ບັນເທີງ & ທ່ອງທ່ຽວ' },
+                savings:       { icon: '🏺', color: '#10B981', th: 'เงินออม & ลงทุน', lo: 'ເງິນອອມ & ລົງທຶນ' },
+                salary:        { icon: '💼', color: '#059669', th: 'เงินเดือน & รายได้', lo: 'ເງິນເດືອນ & ລາຍຮັບ' },
+                other:         { icon: '📦', color: '#64748B', th: 'อื่นๆ', lo: 'ອື່ນໆ' }
+            };
+
+            const I18N = {
+                th: {
+                    savedStatus: 'บันทึกอัตโนมัติแล้ว',
+                    tabDashboard: 'ภาพรวม',
+                    tabJars: 'กระปุกออมสิน',
+                    tabBudgets: 'งบประมาณ',
+                    tabTools: 'เครื่องมือ & ข้อมูล',
+                    smartHint: 'พิมพ์สั้นๆ ระบบแยกหมวดหมู่ให้อัตโนมัติ',
+                    manualAddBtn: 'บันทึกละเอียด',
+                    quickSaveBtn: 'บันทึกทันที',
+                    tryPreset: 'ลองกด:',
+                    netBalance: 'ยอดเงินคงเหลือสุทธิ',
+                    totalIncome: 'รายรับทั้งหมด',
+                    incomeSub: 'รายรับสะสมในระบบ',
+                    totalExpense: 'รายจ่ายทั้งหมด',
+                    expenseSub: 'รายจ่ายสะสมในระบบ',
+                    totalSavings: 'เงินออมในกระปุก',
+                    expenseBreakdown: 'สัดส่วนรายจ่ายตามหมวดหมู่',
+                    expenseBreakdownSub: 'วิเคราะห์การใช้จ่ายของคุณแบบเรียลไทม์',
+                    healthScoreTitle: 'คะแนนสุขภาพการเงิน',
+                    savingRateLabel: 'อัตราการออม & คงเหลือ:',
+                    recentTxTitle: 'รายการเคลื่อนไหวล่าสุด',
+                    recentTxSub: 'บันทึกทั้งหมดจะถูกเก็บไว้ในเครื่องอัตโนมัติ',
+                    filterAll: 'ทั้งหมด',
+                    filterIncome: 'เฉพาะรายรับ',
+                    filterExpense: 'เฉพาะรายจ่าย',
+                    addBtn: 'เพิ่มรายการ',
+                    jarsTitle: 'กระปุกออมสินตามเป้าหมาย (Savings Jars)',
+                    jarsSub: 'แยกเงินเก็บเป็นสัดส่วน กดหยอดกระปุกได้ทันที',
+                    newJarBtn: 'สร้างกระปุกใหม่',
+                    budgetsTitle: 'ตั้งงบประมาณรายจ่าย (Monthly Budgets)',
+                    budgetsSub: 'ควบคุมเพดานการใช้จ่ายแต่ละหมวดหมู่ พร้อมแถบแจ้งเตือนสีเขียว / เหลือง / แดง',
+                    calcTitle: 'เครื่องคำนวณแบ่งเงินสูตร 50 / 30 / 20',
+                    calcSub: 'กรอกรายรับต่อเดือนเพื่อคำนวณสัดส่วนค่าใช้จ่ายที่เหมาะสม',
+                    useCurrentIncome: 'ใช้ยอดรายรับจริง',
+                    rule50: '50% ค่าใช้จ่ายจำเป็น (Needs)',
+                    rule50Sub: 'ค่าอาหาร, ที่พัก, เดินทาง, ค่าน้ำไฟ',
+                    rule30: '30% ความสุขส่วนตัว (Wants)',
+                    rule30Sub: 'ช้อปปิ้ง, ท่องเที่ยว, บันเทิง, กาแฟ',
+                    rule20: '20% เงินออม & ลงทุน (Savings)',
+                    rule20Sub: 'เงินสำรองฉุกเฉิน, หยอดกระปุก, ลงทุน',
+                    billsTitle: 'แจ้งเตือนบิลรายเดือน',
+                    billsSub: 'กด "จ่ายแล้ว" เพื่อบันทึกรายจ่ายอัตโนมัติ',
+                    addBillBtn: 'เพิ่มบิล',
+                    dataMgmtTitle: 'ระบบจัดเก็บข้อมูลอัตโนมัติ & สำรองข้อมูล',
+                    dataMgmtSub: 'ข้อมูลทั้งหมดถูกบันทึกไว้ในเครื่องของคุณอัตโนมัติ ปิดแอปแล้วเปิดใหม่ข้อมูลจะยังอยู่ครบ 100%',
+                    backupJsonBtn: 'สำรอง JSON',
+                    restoreJsonBtn: 'กู้คืน JSON',
+                    clearAllBtn: 'ล้างข้อมูลเริ่มต้นใหม่',
+                    modalTxTitle: 'บันทึกรายรับ / รายจ่าย',
+                    typeExpense: 'รายจ่าย (-)',
+                    typeIncome: 'รายรับ (+)',
+                    labelAmount: 'จำนวนเงิน',
+                    labelTitle: 'รายละเอียด / ชื่อรายการ',
+                    labelCategory: 'หมวดหมู่',
+                    labelDate: 'วันที่',
+                    saveTxBtn: 'บันทึกรายการ',
+                    modalJarTitle: 'สร้างกระปุกออมสินใหม่',
+                    jarNameLabel: 'ชื่อเป้าหมายการออม',
+                    jarIconLabel: 'ไอคอน',
+                    jarTargetLabel: 'เป้าหมาย (จำนวนเงิน)',
+                    jarInitialLabel: 'เงินเริ่มต้นในกระปุก (ถ้ามี)',
+                    createJarBtn: 'สร้างกระปุกออมสิน',
+                    modalBillTitle: 'เพิ่มบิลแจ้งเตือนรายเดือน',
+                    billNameLabel: 'ชื่อบิล / ค่าใช้จ่าย',
+                    billAmountLabel: 'จำนวนเงิน',
+                    billDayLabel: 'ครบกำหนดวันที่ (1-31)',
+                    saveBillBtn: 'บันทึกบิลแจ้งเตือน',
+                    confirmResetTitle: 'ล้างข้อมูลทั้งหมดและเริ่มใหม่?',
+                    confirmResetDesc: 'รายการรายรับ-รายจ่าย กระปุกออมสิน และบิลทั้งหมดจะถูกลบเป็น 0 เพื่อให้คุณเริ่มต้นบันทึกข้อมูลจริงของคุณเอง',
+                    cancelBtn: 'ยกเลิก',
+                    confirmWipeBtn: 'ยืนยันล้างข้อมูล',
+                    smartPlaceholder: 'เช่น: กินข้าว 120, กาแฟ 65, เงินเดือนเข้า 25000...',
+                    noTxYet: 'ยังไม่มีรายการบันทึก ลองพิมพ์ด้านบนเพื่อเริ่มต้น!',
+                    noExpenseChart: 'ยังไม่มีข้อมูลรายจ่ายสำหรับแสดงกราฟ',
+                    depositBtn: 'หยอดกระปุก',
+                    paidBadge: 'จ่ายแล้ว',
+                    payNowBtn: 'จ่ายบิลนี้',
+                    dueEvery: 'ครบกำหนดทุกวันที่',
+                    overBudget: 'เกินงบประมาณ!',
+                    nearBudget: 'ใกล้เต็มงบ',
+                    safeBudget: 'อยู่ในงบ'
+                },
+                lo: {
+                    savedStatus: 'ບັນທຶກອັດຕະໂນມັດແລ້ວ',
+                    tabDashboard: 'ພາບລວມ',
+                    tabJars: 'ກະປຸກອອມສິນ',
+                    tabBudgets: 'ງົບປະມານ',
+                    tabTools: 'ເຄື່ອງມື & ຂໍ້ມູນ',
+                    smartHint: 'ພິມສັ້ນໆ ລະບົບແຍກໝວດໝູ່ໃຫ້ອັດຕະໂນມັດ',
+                    manualAddBtn: 'ບັນທຶກລະອຽດ',
+                    quickSaveBtn: 'ບັນທຶກທັນທີ',
+                    tryPreset: 'ລອງກົດ:',
+                    netBalance: 'ຍອດເງິນຄົງເຫຼືອສຸດທິ',
+                    totalIncome: 'ລາຍຮັບທັງໝົດ',
+                    incomeSub: 'ລາຍຮັບສະສົມໃນລະບົບ',
+                    totalExpense: 'ລາຍຈ່າຍທັງໝົດ',
+                    expenseSub: 'ລາຍຈ່າຍສະສົມໃນລະບົບ',
+                    totalSavings: 'ເງິນອອມໃນກະປຸກ',
+                    expenseBreakdown: 'ສັດສ່ວນລາຍຈ່າຍຕາມໝວດໝູ່',
+                    expenseBreakdownSub: 'ວິເຄາະການໃຊ້ຈ່າຍຂອງທ່ານແບບສົດໆ',
+                    healthScoreTitle: 'ຄະແນນສຸຂະພາບການເງິນ',
+                    savingRateLabel: 'ອັດຕາການອອມ & ຄົງເຫຼືອ:',
+                    recentTxTitle: 'ລາຍການເຄື່ອນໄຫວຫຼ້າສຸດ',
+                    recentTxSub: 'ບັນທຶກທັງໝົດຈະຖືກເກັບໄວ້ໃນເຄື່ອງອັດຕະໂນມັດ',
+                    filterAll: 'ທັງໝົດ',
+                    filterIncome: 'ສະເພາະລາຍຮັບ',
+                    filterExpense: 'ສະເພາະລາຍຈ່າຍ',
+                    addBtn: 'ເພີ່ມລາຍການ',
+                    jarsTitle: 'ກະປຸກອອມສິນຕາມເປົ້າໝາຍ (Savings Jars)',
+                    jarsSub: 'ແຍກເງິນເກັບເປັນສັດສ່ວນ ກົດຢອດກະປຸກໄດ້ທັນທີ',
+                    newJarBtn: 'ສ້າງກະປຸກໃໝ່',
+                    budgetsTitle: 'ຕັ້ງງົບປະມານລາຍຈ່າຍ (Monthly Budgets)',
+                    budgetsSub: 'ຄວບຄຸມເພດານການໃຊ້ຈ່າຍແຕ່ລະໝວດໝູ່ ພ້ອມແຖບແຈ້ງເຕືອນສີຂຽວ / ເຫຼືອງ / ແດງ',
+                    calcTitle: 'ເຄື່ອງຄຳນວນແບ່ງເງິນສູດ 50 / 30 / 20',
+                    calcSub: 'ປ້ອນລາຍຮັບຕໍ່ເດືອນເພື່ອຄຳນວນສັດສ່ວນຄ່າໃຊ້ຈ່າຍທີ່ເໝາະສົມ',
+                    useCurrentIncome: 'ໃຊ້ຍອດລາຍຮັບຈິງ',
+                    rule50: '50% ຄ່າໃຊ້ຈ່າຍຈຳເປັນ (Needs)',
+                    rule50Sub: 'ຄ່າອາຫານ, ທີ່ພັກ, ເດີນທາງ, ຄ່ານ້ຳຄ່າໄຟ',
+                    rule30: '30% ຄວາມສຸກສ່ວນຕົວ (Wants)',
+                    rule30Sub: 'ຊື້ເຄື່ອງ, ທ່ອງທ່ຽວ, ບັນເທີງ, ກາເຟ',
+                    rule20: '20% ເງິນອອມ & ລົງທຶນ (Savings)',
+                    rule20Sub: 'ເງິນສຳຮອງສຸກເສີນ, ຢອດກະປຸກ, ລົງທຶນ',
+                    billsTitle: 'ແຈ້ງເຕືອນບິນລາຍເດືອນ',
+                    billsSub: 'ກົດ "ຈ່າຍແລ້ວ" ເພື່ອບັນທຶກລາຍຈ່າຍອັດຕະໂນມັດ',
+                    addBillBtn: 'ເພີ່ມບິນ',
+                    dataMgmtTitle: 'ລະບົບຈັດເກັບຂໍ້ມູນອັດຕະໂນມັດ & ສຳຮອງຂໍ້ມູນ',
+                    dataMgmtSub: 'ຂໍ້ມູນທັງໝົດຖືກບັນທຶກໄວ້ໃນເຄື່ອງຂອງທ່ານອັດຕະໂນມັດ ປິດແອັບແລ້ວເປີດໃໝ່ຂໍ້ມູນຍັງຢູ່ຄົບ 100%',
+                    backupJsonBtn: 'ສຳຮອງ JSON',
+                    restoreJsonBtn: 'ກູ້ຄືນ JSON',
+                    clearAllBtn: 'ລ້າງຂໍ້ມູນເລີ່ມຕົ້ນໃໝ່',
+                    modalTxTitle: 'ບັນທຶກລາຍຮັບ / ລາຍຈ່າຍ',
+                    typeExpense: 'ລາຍຈ່າຍ (-)',
+                    typeIncome: 'ລາຍຮັບ (+)',
+                    labelAmount: 'ຈຳນວນເງິນ',
+                    labelTitle: 'ລາຍລະອຽດ / ຊື່ລາຍການ',
+                    labelCategory: 'ໝວດໝູ່',
+                    labelDate: 'ວັນທີ',
+                    saveTxBtn: 'ບັນທຶກລາຍການ',
+                    modalJarTitle: 'ສ້າງກະປຸກອອມສິນໃໝ່',
+                    jarNameLabel: 'ຊື່ເປົ້າໝາຍການອອມ',
+                    jarIconLabel: 'ໄອຄອນ',
+                    jarTargetLabel: 'ເປົ້າໝາຍ (ຈຳນວນເງິນ)',
+                    jarInitialLabel: 'ເງິນເລີ່ມຕົ້ນໃນກະປຸກ (ຖ້າມີ)',
+                    createJarBtn: 'ສ້າງກະປຸກອອມສິນ',
+                    modalBillTitle: 'ເພີ່ມບິນແຈ້ງເຕືອນລາຍເດືອນ',
+                    billNameLabel: 'ຊື່ບິນ / ຄ່າໃຊ້ຈ່າຍ',
+                    billAmountLabel: 'ຈຳນວນເງິນ',
+                    billDayLabel: 'ຄົບກຳນົດວັນທີ (1-31)',
+                    saveBillBtn: 'ບັນທຶກບິນແຈ້ງເຕືອນ',
+                    confirmResetTitle: 'ລ້າງຂໍ້ມູນທັງໝົດ ແລະ ເລີ່ມໃໝ່?',
+                    confirmResetDesc: 'ລາຍການລາຍຮັບ-ລາຍຈ່າຍ ກະປຸກອອມສິນ ແລະ ບິນທັງໝົດຈະຖືກລຶບເປັນ 0 ເພື່ອໃຫ້ທ່ານເລີ່ມຕົ້ນບັນທຶກຂໍ້ມູນຈິງຂອງທ່ານເອງ',
+                    cancelBtn: 'ຍົກເລີກ',
+                    confirmWipeBtn: 'ຢືນຢັນລ້າງຂໍ້ມູນ',
+                    smartPlaceholder: 'ເຊັ່ນ: ກິນເຂົ້າ 50000, ກາເຟ 25000, ເງິນເດືອນເຂົ້າ 12000000...',
+                    noTxYet: 'ຍັງບໍ່ມີລາຍການບັນທຶກ ລອງພິມດ້ານເທິງເພື່ອເລີ່ມຕົ້ນ!',
+                    noExpenseChart: 'ຍັງບໍ່ມີຂໍ້ມູນລາຍຈ່າຍສຳລັບສະແດງກຣາບ',
+                    depositBtn: 'ຢອດກະປຸກ',
+                    paidBadge: 'ຈ່າຍແລ້ວ',
+                    payNowBtn: 'ຈ່າຍບິນນີ້',
+                    dueEvery: 'ຄົບກຳນົດທຸກວັນທີ',
+                    overBudget: 'ເກີນງົບປະມານ!',
+                    nearBudget: 'ໃກ້ເຕັມງົບ',
+                    safeBudget: 'ຢູ່ໃນງົບ'
+                }
+            };
+
+            // ==================== 2. SAFE PERSISTENT STORAGE ENGINE ====================
+            let inMemoryFallback = null;
+
+            function getDefaultSeedState() {
+                const today = new Date().toISOString().split('T')[0];
+                return {
+                    lang: 'th',
+                    currency: 'THB',
+                    transactions: [
+                        { id: 'tx_1', type: 'income', title: 'เงินเดือนประจำเดือน', amount: 28000, category: 'salary', date: today },
+                        { id: 'tx_2', type: 'expense', title: 'อาหารกลางวัน & กาแฟ', amount: 185, category: 'food', date: today },
+                        { id: 'tx_3', type: 'expense', title: 'เติมน้ำมันรถ', amount: 800, category: 'transport', date: today },
+                        { id: 'tx_4', type: 'expense', title: 'ค่าอินเทอร์เน็ต & ค่าไฟ', amount: 1450, category: 'bills', date: today }
+                    ],
+                    jars: [
+                        { id: 'jar_1', name: 'เงินสำรองฉุกเฉิน', icon: '🛡️', target: 50000, current: 18500 },
+                        { id: 'jar_2', name: 'ทริปท่องเที่ยว', icon: '✈️', target: 20000, current: 6500 }
+                    ],
+                    budgets: {
+                        food: 6000,
+                        transport: 3000,
+                        shopping: 4000,
+                        bills: 3500,
+                        entertainment: 2500
+                    },
+                    bills: [
+                        { id: 'bill_1', name: 'ค่าอินเทอร์เน็ต Fiber', amount: 630, day: 15, paid: false },
+                        { id: 'bill_2', name: 'ค่าไฟฟ้า & น้ำประปา', amount: 1200, day: 25, paid: false }
+                    ]
+                };
+            }
+
+            function getEmptyCleanState(keepLang, keepCurrency) {
+                return {
+                    lang: keepLang || 'th',
+                    currency: keepCurrency || 'THB',
+                    transactions: [],
+                    jars: [],
+                    budgets: {
+                        food: 5000,
+                        transport: 3000,
+                        shopping: 3000,
+                        bills: 3000,
+                        entertainment: 2000
+                    },
+                    bills: []
+                };
+            }
+
+            function sanitizeState(raw) {
+                const base = getEmptyCleanState();
+                if (!raw || typeof raw !== 'object') return getDefaultSeedState();
+                return {
+                    lang: (raw.lang === 'lo' || raw.lang === 'th') ? raw.lang : 'th',
+                    currency: CURRENCIES[raw.currency] ? raw.currency : 'THB',
+                    transactions: Array.isArray(raw.transactions) ? raw.transactions : [],
+                    jars: Array.isArray(raw.jars) ? raw.jars : [],
+                    budgets: (raw.budgets && typeof raw.budgets === 'object') ? { ...base.budgets, ...raw.budgets } : base.budgets,
+                    bills: Array.isArray(raw.bills) ? raw.bills : []
+                };
+            }
+
+            // IndexedDB Mirroring
+            function mirrorToIndexedDB(dataObj) {
+                try {
+                    if (!window.indexedDB) return;
+                    const req = indexedDB.open(DB_NAME, 1);
+                    req.onupgradeneeded = function(e) {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(DB_STORE)) {
+                            db.createObjectStore(DB_STORE);
+                        }
+                    };
+                    req.onsuccess = function(e) {
+                        try {
+                            const db = e.target.result;
+                            const tx = db.transaction(DB_STORE, 'readwrite');
+                            tx.objectStore(DB_STORE).put(dataObj, 'current');
+                        } catch (err) {}
+                    };
+                } catch (e) {}
+            }
+
+            function loadFromIndexedDB() {
+                return new Promise((resolve) => {
+                    try {
+                        if (!window.indexedDB) return resolve(null);
+                        const req = indexedDB.open(DB_NAME, 1);
+                        req.onupgradeneeded = function(e) {
+                            const db = e.target.result;
+                            if (!db.objectStoreNames.contains(DB_STORE)) {
+                                db.createObjectStore(DB_STORE);
+                            }
+                        };
+                        req.onsuccess = function(e) {
+                            try {
+                                const db = e.target.result;
+                                const tx = db.transaction(DB_STORE, 'readonly');
+                                const getReq = tx.objectStore(DB_STORE).get('current');
+                                getReq.onsuccess = () => resolve(getReq.result || null);
+                                getReq.onerror = () => resolve(null);
+                            } catch (err) {
+                                resolve(null);
+                            }
+                        };
+                        req.onerror = () => resolve(null);
+                    } catch (e) {
+                        resolve(null);
+                    }
+                });
+            }
+
+            function loadInitialState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        return sanitizeState(JSON.parse(raw));
+                    }
+                } catch (e) {
+                    if (inMemoryFallback) return sanitizeState(inMemoryFallback);
+                }
+                return getDefaultSeedState();
+            }
+
+            let state = loadInitialState();
+
+            function persistState() {
+                inMemoryFallback = JSON.parse(JSON.stringify(state));
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {}
+                mirrorToIndexedDB(inMemoryFallback);
+
+                // Update visual badge
+                const statusEl = document.getElementById('save-status-text');
+                if (statusEl) {
+                    const t = I18N[state.lang];
+                    const now = new Date();
+                    const hhmm = now.toTimeString().slice(0, 5);
+                    statusEl.textContent = `${t.savedStatus} (${hhmm})`;
+                }
+            }
+
+            // Flush save on page hide / close
+            window.addEventListener('beforeunload', persistState);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') persistState();
+            });
+
+            // ==================== 3. FORMATTING & HELPERS ====================
+            function formatMoney(amount) {
+                const cfg = CURRENCIES[state.currency] || CURRENCIES.THB;
+                const num = Number(amount) || 0;
+                const formatted = num.toLocaleString('en-US', {
+                    minimumFractionDigits: cfg.decimals,
+                    maximumFractionDigits: cfg.decimals
+                });
+                return `${cfg.symbol}${formatted}`;
+            }
+
+            function showToast(message, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const bgClass = type === 'error'
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-slate-900 text-white border border-slate-700';
+                toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2 modal-animate pointer-events-auto`;
+                toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span><span>${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(8px)';
+                    toast.style.transition = 'all 0.25s ease';
+                    setTimeout(() => toast.remove(), 260);
+                }, 2600);
+            }
+
+            // ==================== 4. AI SMART TEXT PARSER ====================
+            function parseSmartInput(text) {
+                const clean = text.trim();
+                if (!clean) return null;
+
+                // Extract last or largest number (supports commas)
+                const numMatches = clean.replace(/,/g, '').match(/(\d+(\.\d+)?)/g);
+                if (!numMatches) return null;
+                const amount = parseFloat(numMatches[numMatches.length - 1]);
+                if (isNaN(amount) || amount <= 0) return null;
+
+                // Extract description by removing the number
+                let title = clean.replace(/[\d,.]+/g, '').trim();
+                if (!title) {
+                    title = state.lang === 'lo' ? 'ລາຍການບັນທຶກດ່ວນ' : 'รายการบันทึกด่วน';
+                }
+
+                const lower = title.toLowerCase();
+
+                // Detect income keywords (Thai, Lao, English)
+                const incomeKeywords = [
+                    'เงินเดือน', 'รายรับ', 'รายได้', 'โบนัส', 'ขายของ', 'กำไร', 'ได้เงิน', 'รับเงิน', 'เข้า',
+                    'ເງິນເດືອນ', 'ລາຍຮັບ', 'ລາຍໄດ້', 'ໂບນັດ', 'ຂາຍເຄື່ອງ', 'ກຳໄລ', 'ໄດ້ເງິນ', 'ຮັບເງິນ', 'ເຂົ້າ',
+                    'salary', 'income', 'bonus', 'freelance'
+                ];
+                const isIncome = incomeKeywords.some(k => lower.includes(k));
+
+                // Detect category
+                let category = isIncome ? 'salary' : 'other';
+                if (!isIncome) {
+                    if (/ข้าว|อาหาร|กาแฟ|ชา|น้ำ|ก๋วยเตี๋ยว|หมูกระทะ|ขนม|บุฟเฟ่ต์|กิน|ກິນ|ເຂົ້າ|ອາຫານ|ກາເຟ|ນ້ຳ|ເຝີ|food|coffee/.test(lower)) {
+                        category = 'food';
+                    } else if (/น้ำมัน|รถ|เดินทาง|แท็กซี่|แกร็บ|วิน|ทางด่วน|ตั๋ว|ນ້ຳມັນ|ລົດ|ເດີນທາງ|ແທັກຊີ່|grab|taxi|fuel/.test(lower)) {
+                        category = 'transport';
+                    } else if (/เสื้อ|ผ้า|รองเท้า|ช้อป|ซื้อ|ครีม|ของใช้|ຊື້|ເສື້ອ|ເກີບ|ຊ້ອປ|shop/.test(lower)) {
+                        category = 'shopping';
+                    } else if (/ไฟ|น้ำประปา|เน็ต|อินเทอร์เน็ต|ค่าเช่า|โทรศัพท์|บิล|ໄຟ|ເນັດ|ຄ່າເຊົ່າ|ໂທລະສັບ|ບິນ|bill|internet/.test(lower)) {
+                        category = 'bills';
+                    } else if (/หนัง|เกม|เที่ยว|คอนเสิร์ต|netflix|spotify|ໜັງ|ເກມ|ທ່ຽວ|movie/.test(lower)) {
+                        category = 'entertainment';
+                    } else if (/ออม|เก็บ|ลงทุน|หุ้น|ทอง|ອອມ|ເກັບ|ລົງທຶນ|save/.test(lower)) {
+                        category = 'savings';
+                    }
+                }
+
+                return {
+                    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    type: isIncome ? 'income' : 'expense',
+                    title: title,
+                    amount: amount,
+                    category: category,
+                    date: new Date().toISOString().split('T')[0]
+                };
+            }
+
+            // ==================== 5. RENDER ENGINE ====================
+            function applyTranslations() {
+                const dict = I18N[state.lang] || I18N.th;
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (dict[key]) el.textContent = dict[key];
+                });
+
+                const smartInput = document.getElementById('smart-input-field');
+                if (smartInput) smartInput.placeholder = dict.smartPlaceholder;
+
+                const langLabel = document.getElementById('lang-label');
+                if (langLabel) langLabel.textContent = state.lang === 'th' ? '🇹🇭 ไทย' : '🇱🇦 ລາວ';
+
+                const currSelect = document.getElementById('currency-select');
+                if (currSelect) currSelect.value = state.currency;
+            }
+
+            function renderDashboard() {
+                const dict = I18N[state.lang];
+                const totalIncome = state.transactions
+                    .filter(t => t.type === 'income')
+                    .reduce((sum, t) => sum + Number(t.amount), 0);
+
+                const totalExpense = state.transactions
+                    .filter(t => t.type === 'expense')
+                    .reduce((sum, t) => sum + Number(t.amount), 0);
+
+                const totalSavings = state.jars
+                    .reduce((sum, j) => sum + Number(j.current), 0);
+
+                const netBalance = totalIncome - totalExpense;
+
+                document.getElementById('stat-balance').textContent = formatMoney(netBalance);
+                document.getElementById('stat-balance').className = `text-2xl font-bold tracking-tight ${netBalance < 0 ? 'text-rose-600' : 'text-slate-900'}`;
+                document.getElementById('stat-income').textContent = formatMoney(totalIncome);
+                document.getElementById('stat-expense').textContent = formatMoney(totalExpense);
+                document.getElementById('stat-savings').textContent = formatMoney(totalSavings);
+                document.getElementById('stat-jars-count').textContent = state.lang === 'lo'
+                    ? `${state.jars.length} ເປົ້າໝາຍການອອມ`
+                    : `${state.jars.length} เป้าหมายการออม`;
+
+                // Render Pure SVG Donut Chart
+                renderDonutChart(totalExpense);
+
+                // Render Financial Health Score
+                renderHealthScore(totalIncome, totalExpense, totalSavings);
+
+                // Render Transactions List
+                renderTransactionsList();
+            }
+
+            function renderDonutChart(totalExpense) {
+                const container = document.getElementById('donut-chart-container');
+                const badge = document.getElementById('chart-total-badge');
+                const dict = I18N[state.lang];
+                badge.textContent = formatMoney(totalExpense);
+
+                if (totalExpense <= 0) {
+                    container.innerHTML = `
+                        <div class="w-full py-10 text-center text-slate-400 text-xs sm:text-sm">
+                            <div class="text-3xl mb-2">🍩</div>
+                            <p>${dict.noExpenseChart}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Group expenses by category
+                const grouped = {};
+                state.transactions.filter(t => t.type === 'expense').forEach(t => {
+                    grouped[t.category] = (grouped[t.category] || 0) + Number(t.amount);
+                });
+
+                const sortedEntries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+
+                // Build SVG Donut arcs using stroke-dasharray
+                const radius = 54;
+                const circumference = 2 * Math.PI * radius;
+                let cumulativePercent = 0;
+
+                const circlesSvg = sortedEntries.map(([catKey, val]) => {
+                    const cat = CATEGORIES[catKey] || CATEGORIES.other;
+                    const percent = val / totalExpense;
+                    const strokeLength = percent * circumference;
+                    const strokeOffset = -cumulativePercent * circumference;
+                    cumulativePercent += percent;
+
+                    return `<circle r="${radius}" cx="70" cy="70" fill="transparent"
+                        stroke="${cat.color}" stroke-width="20"
+                        stroke-dasharray="${strokeLength} ${circumference}"
+                        stroke-dashoffset="${strokeOffset}"
+                        class="transition-all duration-500" />`;
+                }).join('');
+
+                const legendHtml = sortedEntries.map(([catKey, val]) => {
+                    const cat = CATEGORIES[catKey] || CATEGORIES.other;
+                    const pct = Math.round((val / totalExpense) * 100);
+                    const catName = state.lang === 'lo' ? cat.lo : cat.th;
+                    return `
+                        <div class="flex items-center justify-between gap-3 text-xs">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
+                                <span class="truncate text-slate-700 font-medium">${cat.icon} ${catName}</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="font-bold text-slate-900">${formatMoney(val)}</span>
+                                <span class="text-[11px] text-slate-400 w-8 text-right">${pct}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                container.innerHTML = `
+                    <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+                        <svg viewBox="0 0 140 140" class="w-full h-full -rotate-90">
+                            <circle r="${radius}" cx="70" cy="70" fill="transparent" stroke="#F1F5F9" stroke-width="20" />
+                            ${circlesSvg}
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase">${state.lang === 'lo' ? 'ລາຍຈ່າຍ' : 'รายจ่าย'}</span>
+                            <span class="text-xs font-extrabold text-slate-900 mt-0.5">${sortedEntries.length} ${state.lang === 'lo' ? 'ໝວດ' : 'หมวด'}</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 w-full space-y-2.5">
+                        ${legendHtml}
+                    </div>
+                `;
+            }
+
+            function renderHealthScore(income, expense, savings) {
+                let score = 50;
+                let rate = 0;
+
+                if (income > 0) {
+                    const netLeft = Math.max(0, income - expense);
+                    rate = Math.round(((netLeft + savings) / income) * 100);
+                    if (rate > 100) rate = 100;
+                    score = Math.min(100, Math.max(15, Math.round(40 + (rate * 0.6))));
+                } else if (expense > 0) {
+                    score = 25;
+                } else {
+                    score = 70;
+                }
+
+                const scoreEl = document.getElementById('health-score-num');
+                const barEl = document.getElementById('health-score-bar');
+                const badgeEl = document.getElementById('health-grade-badge');
+                const adviceEl = document.getElementById('health-advice-text');
+                const rateEl = document.getElementById('saving-rate-val');
+
+                scoreEl.textContent = score;
+                barEl.style.width = `${score}%`;
+                rateEl.textContent = `${rate}%`;
+
+                if (score >= 80) {
+                    barEl.className = 'h-full bg-emerald-500 rounded-full transition-all duration-500';
+                    badgeEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+                    badgeEl.textContent = state.lang === 'lo' ? 'ດີเยี่ยม 🌟' : 'ดีเยี่ยม 🌟';
+                    adviceEl.textContent = state.lang === 'lo'
+                        ? 'ສຸດຍອດ! ທ່ານຄວບຄຸມລາຍຈ່າຍໄດ້ດີຫຼາຍ ແລະ ມີເງິນເຫຼືອອອມຢ່າງໝັ້ນຄົງ'
+                        : 'ยอดเยี่ยม! คุณควบคุมรายจ่ายได้ดีมาก และมีสภาพคล่องเหลือออมอย่างมั่นคง';
+                } else if (score >= 55) {
+                    barEl.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+                    badgeEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+                    badgeEl.textContent = state.lang === 'lo' ? 'ປານກາງ 👍' : 'ปานกลาง 👍';
+                    adviceEl.textContent = state.lang === 'lo'
+                        ? 'ການເງິນຢູ່ໃນເກນປົກກະຕິ ລອງຕັ້ງງົບປະມານ ແລະ ຢອດກະປຸກອອມສິນເພີ່ມອີກໜ້ອຍໜຶ່ງ'
+                        : 'การเงินอยู่ในเกณฑ์ดี ลองตั้งงบประมาณและหยอดกระปุกออมสินเพิ่มอีกนิดเพื่อความมั่นคง';
+                } else {
+                    barEl.className = 'h-full bg-rose-500 rounded-full transition-all duration-500';
+                    badgeEl.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800';
+                    badgeEl.textContent = state.lang === 'lo' ? 'ຄວນລະວັງ ⚠️' : 'ควรระวัง ⚠️';
+                    adviceEl.textContent = state.lang === 'lo'
+                        ? 'ລາຍຈ່າຍສູງກວ່າລາຍຮັບ ແນະນຳໃຫ້ຫຼຸດລາຍຈ່າຍບໍ່ຈຳເປັນ ແລະ ບັນທຶກລາຍຮັບໃຫ້ຄົບຖ້ວນ'
+                        : 'รายจ่ายสูงเมื่อเทียบกับรายรับ แนะนำให้ลดรายจ่ายฟุ่มเฟือยและตรวจสอบงบประมาณ';
+                }
+            }
+
+            function renderTransactionsList() {
+                const listEl = document.getElementById('transactions-list');
+                const filterVal = document.getElementById('tx-filter-type').value;
+                const dict = I18N[state.lang];
+
+                const filtered = state.transactions.filter(tx => {
+                    if (filterVal === 'all') return true;
+                    return tx.type === filterVal;
+                });
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="py-10 text-center text-slate-400 text-xs sm:text-sm">
+                            <p>${dict.noTxYet}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = filtered.map(tx => {
+                    const cat = CATEGORIES[tx.category] || CATEGORIES.other;
+                    const catName = state.lang === 'lo' ? cat.lo : cat.th;
+                    const isIncome = tx.type === 'income';
+                    return `
+                        <div class="py-3.5 flex items-center justify-between gap-3 group hover:bg-slate-50/80 px-2 rounded-2xl transition">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg shrink-0" style="background-color: ${cat.color}18">
+                                    ${cat.icon}
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(tx.title)}</div>
+                                    <div class="text-[11px] text-slate-400 flex items-center gap-2">
+                                        <span>${catName}</span>
+                                        <span>•</span>
+                                        <span>${tx.date}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <span class="text-sm sm:text-base font-bold ${isIncome ? 'text-emerald-600' : 'text-rose-600'}">
+                                    ${isIncome ? '+' : '-'}${formatMoney(tx.amount)}
+                                </span>
+                                <button type="button" data-delete-tx="${tx.id}" title="Delete" class="w-7 h-7 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition">
+                                    ✕
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderJars() {
+                const grid = document.getElementById('jars-grid');
+                const dict = I18N[state.lang];
+
+                if (state.jars.length === 0) {
+                    grid.innerHTML = `
+                        <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200/80 text-slate-400 text-sm">
+                            <div class="text-4xl mb-2">🏺</div>
+                            <p>${state.lang === 'lo' ? 'ຍັງບໍ່ມີກະປຸກອອມສິນ ກົດ "+ ສ້າງກະປຸກໃໝ່" ດ້ານເທິງ' : 'ยังไม่มีกระปุกออมสิน กด "+ สร้างกระปุกใหม่" ด้านบนเพื่อเริ่มต้น'}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Quick deposit presets based on currency
+                const step1 = state.currency === 'LAK' ? 50000 : (state.currency === 'USD' ? 10 : 100);
+                const step2 = state.currency === 'LAK' ? 200000 : (state.currency === 'USD' ? 50 : 500);
+
+                grid.innerHTML = state.jars.map(jar => {
+                    const pct = Math.min(100, Math.round((jar.current / Math.max(1, jar.target)) * 100));
+                    const isDone = jar.current >= jar.target;
+                    return `
+                        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200/60 flex items-center justify-center text-2xl">
+                                            ${jar.icon || '🏺'}
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(jar.name)}</h3>
+                                            <span class="text-xs font-semibold ${isDone ? 'text-emerald-600' : 'text-amber-600'}">${pct}% ${isDone ? '🎉' : ''}</span>
+                                        </div>
+                                    </div>
+                                    <button type="button" data-delete-jar="${jar.id}" class="text-slate-400 hover:text-rose-600 text-xs p-1.5 rounded-lg hover:bg-rose-50 transition">✕</button>
+                                </div>
+
+                                <div class="mt-4 space-y-1.5">
+                                    <div class="flex justify-between text-xs font-semibold">
+                                        <span class="text-slate-900">${formatMoney(jar.current)}</span>
+                                        <span class="text-slate-400">/ ${formatMoney(jar.target)}</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-amber-500'} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <button type="button" data-deposit-jar="${jar.id}" data-deposit-amt="${step1}" class="bg-slate-100 hover:bg-amber-100 hover:text-amber-900 text-slate-800 text-xs font-bold py-2 rounded-xl transition">
+                                    +${formatMoney(step1)}
+                                </button>
+                                <button type="button" data-deposit-jar="${jar.id}" data-deposit-amt="${step2}" class="bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-bold py-2 rounded-xl transition">
+                                    +${formatMoney(step2)}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderBudgets() {
+                const container = document.getElementById('budgets-list');
+                const dict = I18N[state.lang];
+                const budgetCats = ['food', 'transport', 'shopping', 'bills', 'entertainment'];
+
+                container.innerHTML = budgetCats.map(catKey => {
+                    const cat = CATEGORIES[catKey];
+                    const catName = state.lang === 'lo' ? cat.lo : cat.th;
+                    const limit = Number(state.budgets[catKey]) || 0;
+                    const spent = state.transactions
+                        .filter(t => t.type === 'expense' && t.category === catKey)
+                        .reduce((sum, t) => sum + Number(t.amount), 0);
+
+                    const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+                    const barWidth = Math.min(100, pct);
+
+                    let barColor = 'bg-emerald-500';
+                    let statusBadge = `<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${dict.safeBudget}</span>`;
+
+                    if (pct >= 100) {
+                        barColor = 'bg-rose-500';
+                        statusBadge = `<span class="text-[11px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">${dict.overBudget}</span>`;
+                    } else if (pct >= 75) {
+                        barColor = 'bg-amber-500';
+                        statusBadge = `<span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">${dict.nearBudget}</span>`;
+                    }
+
+                    return `
+                        <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">${cat.icon}</span>
+                                    <span class="font-bold text-sm text-slate-900">${catName}</span>
+                                    ${statusBadge}
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs text-slate-500">${state.lang === 'lo' ? 'ງົບ:' : 'งบ:'}</span>
+                                    <input type="number" data-budget-cat="${catKey}" value="${limit}" min="0" step="100"
+                                        class="budget-input w-28 bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-xs font-bold text-right text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
+                                </div>
+                            </div>
+
+                            <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${barWidth}%"></div>
+                            </div>
+
+                            <div class="flex justify-between text-xs text-slate-500">
+                                <span>${state.lang === 'lo' ? 'ໃຊ້ໄປແລ້ວ:' : 'ใช้ไปแล้ว:'} <strong class="text-slate-900">${formatMoney(spent)}</strong></span>
+                                <span>${pct}%</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderBills() {
+                const listEl = document.getElementById('bills-list');
+                const dict = I18N[state.lang];
+
+                if (state.bills.length === 0) {
+                    listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${state.lang === 'lo' ? 'ຍັງບໍ່ມີບິນແຈ້ງເຕືອນ' : 'ยังไม่มีบิลแจ้งเตือน'}</p>`;
+                    return;
+                }
+
+                listEl.innerHTML = state.bills.map(bill => {
+                    return `
+                        <div class="p-3 rounded-2xl border ${bill.paid ? 'bg-emerald-50/50 border-emerald-200/60' : 'bg-slate-50 border-slate-200/70'} flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-bold text-slate-900 truncate ${bill.paid ? 'line-through text-slate-400' : ''}">${escapeHtml(bill.name)}</div>
+                                <div class="text-[11px] text-slate-500">${dict.dueEvery} ${bill.day} • <strong class="text-slate-800">${formatMoney(bill.amount)}</strong></div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                ${bill.paid
+                                    ? `<button type="button" data-toggle-bill="${bill.id}" class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-1.5 rounded-xl">✓ ${dict.paidBadge}</button>`
+                                    : `<button type="button" data-pay-bill="${bill.id}" class="bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-xl transition">${dict.payNowBtn}</button>`
+                                }
+                                <button type="button" data-delete-bill="${bill.id}" class="text-slate-400 hover:text-rose-600 p-1 text-xs">✕</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function updateCalculator() {
+                const input = document.getElementById('calc-income-input');
+                const val = parseFloat(input.value) || 0;
+                document.getElementById('calc-50-val').textContent = formatMoney(val * 0.5);
+                document.getElementById('calc-30-val').textContent = formatMoney(val * 0.3);
+                document.getElementById('calc-20-val').textContent = formatMoney(val * 0.2);
+            }
+
+            function renderAll() {
+                applyTranslations();
+                renderDashboard();
+                renderJars();
+                renderBudgets();
+                renderBills();
+                updateCalculator();
+            }
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            // ==================== 6. EVENT LISTENERS & ACTIONS ====================
+            // Tab Navigation
+            function switchTab(tabName) {
+                ['dashboard', 'jars', 'budgets', 'tools'].forEach(t => {
+                    const sec = document.getElementById(`view-${t}`);
+                    if (sec) sec.classList.toggle('hidden', t !== tabName);
+                });
+
+                document.querySelectorAll('.nav-tab').forEach(btn => {
+                    const active = btn.getAttribute('data-tab') === tabName;
+                    btn.classList.toggle('tab-active', active);
+                    btn.classList.toggle('tab-inactive', !active);
+                });
+
+                document.querySelectorAll('.mobile-tab').forEach(btn => {
+                    const active = btn.getAttribute('data-tab') === tabName;
+                    btn.classList.toggle('text-slate-900', active);
+                    btn.classList.toggle('font-bold', active);
+                    btn.classList.toggle('text-slate-400', !active);
+                    btn.classList.toggle('font-medium', !active);
+                });
+            }
+
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+            });
+
+            // Language & Currency Controls
+            document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+                state.lang = state.lang === 'th' ? 'lo' : 'th';
+                persistState();
+                renderAll();
+                showToast(state.lang === 'lo' ? 'ປ່ຽນເປັນພາສາລາວແລ້ວ' : 'เปลี่ยนเป็นภาษาไทยแล้ว');
+            });
+
+            document.getElementById('currency-select').addEventListener('change', (e) => {
+                state.currency = e.target.value;
+                persistState();
+                renderAll();
+            });
+
+            // Smart Quick Input Form
+            document.getElementById('smart-input-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const field = document.getElementById('smart-input-field');
+                const parsed = parseSmartInput(field.value);
+                if (!parsed) {
+                    showToast(
+                        state.lang === 'lo' ? 'ກະລຸນາພິມຊື່ລາຍການ ແລະ ຈຳນວນເງິນ ເຊັ່ນ: ກິນເຂົ້າ 50000' : 'กรุณาพิมพ์ชื่อรายการและจำนวนเงิน เช่น: กินข้าว 120',
+                        'error'
+                    );
+                    return;
+                }
+                state.transactions.unshift(parsed);
+                field.value = '';
+                persistState();
+                renderAll();
+                showToast(`${parsed.title} (${parsed.type === 'income' ? '+' : '-'}${formatMoney(parsed.amount)})`);
+            });
+
+            // Preset Chips
+            document.querySelectorAll('.preset-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const field = document.getElementById('smart-input-field');
+                    field.value = chip.getAttribute('data-preset');
+                    field.focus();
+                });
+            });
+
+            // Modals Open / Close
+            function openModal(id) {
+                document.getElementById(id).classList.remove('hidden');
+            }
+            function closeAllModals() {
+                document.querySelectorAll('#tx-modal, #jar-modal, #bill-modal, #confirm-modal').forEach(m => m.classList.add('hidden'));
+            }
+
+            document.querySelectorAll('.close-modal-btn').forEach(btn => {
+                btn.addEventListener('click', closeAllModals);
+            });
+
+            function openNewTxModal() {
+                document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('tx-amount').value = '';
+                document.getElementById('tx-title').value = '';
+                openModal('tx-modal');
+            }
+
+            document.getElementById('open-manual-modal-btn').addEventListener('click', openNewTxModal);
+            document.getElementById('add-tx-btn-secondary').addEventListener('click', openNewTxModal);
+            document.getElementById('mobile-fab-add').addEventListener('click', openNewTxModal);
+            document.getElementById('open-new-jar-btn').addEventListener('click', () => openModal('jar-modal'));
+            document.getElementById('open-new-bill-btn').addEventListener('click', () => openModal('bill-modal'));
+            document.getElementById('reset-all-btn').addEventListener('click', () => openModal('confirm-modal'));
+
+            // Manual Transaction Submit
+            document.getElementById('manual-tx-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const type = document.querySelector('input[name="txType"]:checked').value;
+                const amount = parseFloat(document.getElementById('tx-amount').value);
+                const title = document.getElementById('tx-title').value.trim();
+                const category = document.getElementById('tx-category').value;
+                const date = document.getElementById('tx-date').value || new Date().toISOString().split('T')[0];
+
+                if (!amount || amount <= 0 || !title) return;
+
+                state.transactions.unshift({
+                    id: 'tx_' + Date.now(),
+                    type,
+                    title,
+                    amount,
+                    category,
+                    date
+                });
+
+                persistState();
+                renderAll();
+                closeAllModals();
+                showToast(state.lang === 'lo' ? 'ບັນທຶກລາຍການສຳເລັດ!' : 'บันทึกรายการสำเร็จ!');
+            });
+
+            // Filter Transactions
+            document.getElementById('tx-filter-type').addEventListener('change', renderTransactionsList);
+
+            // Delegated Click Events for Transactions, Jars, Bills
+            document.body.addEventListener('click', (e) => {
+                // Delete Transaction
+                const delTxBtn = e.target.closest('[data-delete-tx]');
+                if (delTxBtn) {
+                    const id = delTxBtn.getAttribute('data-delete-tx');
+                    state.transactions = state.transactions.filter(t => t.id !== id);
+                    persistState();
+                    renderAll();
+                    showToast(state.lang === 'lo' ? 'ລຶບລາຍການແລ້ວ' : 'ลบรายการแล้ว');
+                    return;
+                }
+
+                // Deposit into Jar
+                const depJarBtn = e.target.closest('[data-deposit-jar]');
+                if (depJarBtn) {
+                    const jarId = depJarBtn.getAttribute('data-deposit-jar');
+                    const amt = parseFloat(depJarBtn.getAttribute('data-deposit-amt')) || 0;
+                    const jar = state.jars.find(j => j.id === jarId);
+                    if (jar && amt > 0) {
+                        jar.current = Number(jar.current) + amt;
+                        state.transactions.unshift({
+                            id: 'tx_' + Date.now(),
+                            type: 'expense',
+                            title: `${state.lang === 'lo' ? 'ຢອດກະປຸກ:' : 'หยอดกระปุก:'} ${jar.name}`,
+                            amount: amt,
+                            category: 'savings',
+                            date: new Date().toISOString().split('T')[0]
+                        });
+                        persistState();
+                        renderAll();
+                        showToast(`+${formatMoney(amt)} → ${jar.name}`);
+                    }
+                    return;
+                }
+
+                // Delete Jar
+                const delJarBtn = e.target.closest('[data-delete-jar]');
+                if (delJarBtn) {
+                    const id = delJarBtn.getAttribute('data-delete-jar');
+                    state.jars = state.jars.filter(j => j.id !== id);
+                    persistState();
+                    renderAll();
+                    showToast(state.lang === 'lo' ? 'ລຶບກະປຸກອອມສິນແລ້ວ' : 'ลบกระปุกออมสินแล้ว');
+                    return;
+                }
+
+                // Pay Bill (Logs expense + marks paid)
+                const payBillBtn = e.target.closest('[data-pay-bill]');
+                if (payBillBtn) {
+                    const id = payBillBtn.getAttribute('data-pay-bill');
+                    const bill = state.bills.find(b => b.id === id);
+                    if (bill && !bill.paid) {
+                        bill.paid = true;
+                        state.transactions.unshift({
+                            id: 'tx_' + Date.now(),
+                            type: 'expense',
+                            title: `${state.lang === 'lo' ? 'ຈ່າຍບິນ:' : 'จ่ายบิล:'} ${bill.name}`,
+                            amount: Number(bill.amount),
+                            category: 'bills',
+                            date: new Date().toISOString().split('T')[0]
+                        });
+                        persistState();
+                        renderAll();
+                        showToast(state.lang === 'lo' ? 'ຈ່າຍບິນ ແລະ ບັນທຶກລາຍຈ່າຍແລ້ວ!' : 'จ่ายบิลและบันทึกรายจ่ายแล้ว!');
+                    }
+                    return;
+                }
+
+                // Toggle Bill Unpaid
+                const toggleBillBtn = e.target.closest('[data-toggle-bill]');
+                if (toggleBillBtn) {
+                    const id = toggleBillBtn.getAttribute('data-toggle-bill');
+                    const bill = state.bills.find(b => b.id === id);
+                    if (bill) {
+                        bill.paid = !bill.paid;
+                        persistState();
+                        renderAll();
+                    }
+                    return;
+                }
+
+                // Delete Bill
+                const delBillBtn = e.target.closest('[data-delete-bill]');
+                if (delBillBtn) {
+                    const id = delBillBtn.getAttribute('data-delete-bill');
+                    state.bills = state.bills.filter(b => b.id !== id);
+                    persistState();
+                    renderAll();
+                    return;
+                }
+            });
+
+            // New Jar Form Submit
+            document.getElementById('new-jar-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('jar-name').value.trim();
+                const icon = document.getElementById('jar-icon').value;
+                const target = parseFloat(document.getElementById('jar-target').value);
+                const initial = parseFloat(document.getElementById('jar-initial').value) || 0;
+
+                if (!name || !target || target <= 0) return;
+
+                state.jars.push({
+                    id: 'jar_' + Date.now(),
+                    name,
+                    icon,
+                    target,
+                    current: initial
+                });
+
+                document.getElementById('jar-name').value = '';
+                document.getElementById('jar-target').value = '';
+                document.getElementById('jar-initial').value = '0';
+
+                persistState();
+                renderAll();
+                closeAllModals();
+                showToast(state.lang === 'lo' ? 'ສ້າງກະປຸກອອມສິນສຳເລັດ!' : 'สร้างกระปุกออมสินสำเร็จ!');
+            });
+
+            // Budget Input Change
+            document.getElementById('budgets-list').addEventListener('change', (e) => {
+                if (e.target.classList.contains('budget-input')) {
+                    const cat = e.target.getAttribute('data-budget-cat');
+                    state.budgets[cat] = Math.max(0, parseFloat(e.target.value) || 0);
+                    persistState();
+                    renderBudgets();
+                    showToast(state.lang === 'lo' ? 'ອັບເດດງົບປະມານແລ້ວ' : 'อัปเดตงบประมาณแล้ว');
+                }
+            });
+
+            // 50/30/20 Calculator
+            document.getElementById('calc-income-input').addEventListener('input', updateCalculator);
+            document.getElementById('calc-use-current-btn').addEventListener('click', () => {
+                const totalIncome = state.transactions
+                    .filter(t => t.type === 'income')
+                    .reduce((sum, t) => sum + Number(t.amount), 0);
+                document.getElementById('calc-income-input').value = totalIncome;
+                updateCalculator();
+            });
+
+            // New Bill Form Submit
+            document.getElementById('new-bill-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('bill-name').value.trim();
+                const amount = parseFloat(document.getElementById('bill-amount').value);
+                const day = parseInt(document.getElementById('bill-day').value, 10) || 1;
+
+                if (!name || !amount || amount <= 0) return;
+
+                state.bills.push({
+                    id: 'bill_' + Date.now(),
+                    name,
+                    amount,
+                    day: Math.min(31, Math.max(1, day)),
+                    paid: false
+                });
+
+                document.getElementById('bill-name').value = '';
+                document.getElementById('bill-amount').value = '';
+                persistState();
+                renderAll();
+                closeAllModals();
+                showToast(state.lang === 'lo' ? 'ເພີ່ມບິນແຈ້ງເຕືອນສຳເລັດ!' : 'เพิ่มบิลแจ้งเตือนสำเร็จ!');
+            });
+
+            // Export CSV
+            document.getElementById('export-csv-btn').addEventListener('click', () => {
+                const headers = ['ID', 'Date', 'Type', 'Category', 'Title', 'Amount', 'Currency'];
+                const rows = state.transactions.map(t => [
+                    t.id,
+                    t.date,
+                    t.type,
+                    t.category,
+                    `"${String(t.title).replace(/"/g, '""')}"`,
+                    t.amount,
+                    state.currency
+                ]);
+                const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+                downloadBlob(csvContent, `aura_wealth_${new Date().toISOString().slice(0,10)}.csv`, 'text/csv;charset=utf-8;');
+                showToast('Export CSV สำเร็จ!');
+            });
+
+            // Export JSON Backup
+            document.getElementById('export-json-btn').addEventListener('click', () => {
+                const jsonStr = JSON.stringify(state, null, 2);
+                downloadBlob(jsonStr, `aura_wealth_backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+                showToast(state.lang === 'lo' ? 'ສຳຮອງໄຟລ໌ JSON ສຳເລັດ!' : 'สำรองไฟล์ JSON สำเร็จ!');
+            });
+
+            // Import JSON Restore
+            document.getElementById('import-json-file').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        state = sanitizeState(parsed);
+                        persistState();
+                        renderAll();
+                        showToast(state.lang === 'lo' ? 'ກູ້ຄືນຂໍ້ມູນສຳເລັດແລ້ວ! 🎉' : 'กู้คืนข้อมูลสำเร็จแล้ว! 🎉');
+                    } catch (err) {
+                        showToast(state.lang === 'lo' ? 'ໄຟລ໌ບໍ່ຖືກຕ້ອງ' : 'ไฟล์สำรองไม่ถูกต้อง', 'error');
+                    }
+                    e.target.value = '';
+                };
+                reader.readAsText(file);
+            });
+
+            // Confirm Wipe All Data
+            document.getElementById('confirm-wipe-btn').addEventListener('click', () => {
+                state = getEmptyCleanState(state.lang, state.currency);
+                persistState();
+                renderAll();
+                closeAllModals();
+                showToast(state.lang === 'lo' ? 'ລ້າງຂໍ້ມູນທັງໝົດແລ້ວ ເລີ່ມບັນທຶກໃໝ່ໄດ້ເລີຍ!' : 'ล้างข้อมูลทั้งหมดแล้ว เริ่มบันทึกข้อมูลจริงของคุณได้เลย!');
+            });
+
+            function downloadBlob(content, filename, mimeType) {
+                const blob = new Blob([content], { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // ==================== 7. INITIALIZATION ====================
+            async function initApp() {
+                // Recover from IndexedDB if localStorage was empty
+                let hasLocal = false;
+                try {
+                    hasLocal = !!localStorage.getItem(STORAGE_KEY);
+                } catch (e) {}
+
+                if (!hasLocal) {
+                    const idbSaved = await loadFromIndexedDB();
+                    if (idbSaved) {
+                        state = sanitizeState(idbSaved);
+                    }
+                }
+
+                persistState();
+                renderAll();
+            }
+
+            initApp();
+        })();
+    </script>
+</body>
+</html>
